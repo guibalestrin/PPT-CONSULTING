@@ -37,16 +37,25 @@ module.exports = function (pres, COR, F, DEG = {}) {
     }
     return niveis.map((_, i) => ({ y: Y(ytop(i)), h: H * f, fim: x + w * (n === 1 ? 1 : 0.8 + 0.2 * i / (n - 1)) }));
   }
-  function funilTroncos(s, { x, y, wFunil = 3.4, itens, cores, wLado = 4.2 }) {
+  function funilTroncos(s, { x, y, wFunil = 3.4, itens, cor, cores, wLado = 4.2 }) {
+    // um tom so, em degrade (usuario, 03/12/2026): varias cores no funil nao fica estetico
     const n = itens.length, esc = [1, 0.812, 0.649, 0.509, 0.40], W0 = wFunil;
-    cores = cores || [COR.escuro, tom(COR.dom, -0.25), COR.dom, tom(COR.dom, 0.5), tom(COR.dom, 0.7)].slice(0, n);
+    const base = cor || COR.dom, rgb = parseInt(base, 16);
+    const clara = (0.299 * (rgb >> 16) + 0.587 * ((rgb >> 8) & 255) + 0.114 * (rgb & 255)) / 255 > 0.6;
+    // base clara (ex. amarelo) so clareia, porque escurecer vira verde-oliva; base escura vai do escuro ao claro
+    const [de, ate] = clara ? [0, 0.68] : [-0.45, 0.5];
+    const tons = cores || esc.slice(0, n).map((_, i) => tom(base, de + (ate - de) * i / Math.max(n - 1, 1)));
+    // boca de cada tronco: mesmo tom um degrau acima na rampa, sem acinzentar (base clara puxa para o ambar)
+    const bocas = cores ? tons.map(c => tom(c, -0.3)) : tons.map((c, i) => clara
+      ? [16, 8, 0].map(k => Math.round(((parseInt(c, 16) >> k) & 255) * 0.62 + ((0xF2A900 >> k) & 255) * 0.38).toString(16).padStart(2, '0')).join('').toUpperCase()
+      : tom(base, de + (ate - de) * i / Math.max(n - 1, 1) - 0.28));
     const k = W0 / 687, pit = 203 * k, ry0 = 33 * k;
     itens.forEach((it, i) => {
       const W = W0 * esc[i], ry = ry0, cx = x + W0 / 2, cy = y + ry0 + i * pit, xi = cx - W / 2;
       const drop = 159 * k, wBase = W * 0.76, dx = (W - wBase) / 2, rb = ry0 * 0.75;
-      s.addShape(S.CUSTOM_GEOMETRY, { x: xi, y: cy, w: W, h: drop + rb * 1.05, fill: { color: cores[i] }, line: { type: 'none' },
+      s.addShape(S.CUSTOM_GEOMETRY, { x: xi, y: cy, w: W, h: drop + rb * 1.05, fill: { color: tons[i] }, line: { type: 'none' },
         points: [{ x: 0, y: 0 }, { x: dx, y: drop }, { x: W - dx, y: drop, curve: { type: 'cubic', x1: dx + wBase * 0.06, y1: drop + rb * 1.45, x2: W - dx - wBase * 0.06, y2: drop + rb * 1.45 } }, { x: W, y: 0 }, { close: true }] });
-      s.addShape(S.OVAL, { x: xi, y: cy - ry, w: W, h: 2 * ry, fill: { color: tom(cores[i], -0.38) }, line: { type: 'none' } });
+      s.addShape(S.OVAL, { x: xi, y: cy - ry, w: W, h: 2 * ry, fill: { color: bocas[i] }, line: { type: 'none' } });
       const hw = W * (0.546 + 0.055 * i), hh = Math.max(0.36, 70 * k), yh = cy + drop * 0.56 - hh / 2;
       s.addShape(S.OVAL, { x: cx - hw / 2, y: yh, w: hw, h: hh, fill: { color: 'FFFFFF' }, line: { type: 'none' }, shadow: { type: 'outer', blur: 4, offset: 2, angle: 90, color: '000000', opacity: 0.3 } });
       txt(s, it.rot, { x: cx - hw / 2, y: yh, w: hw, h: hh, fontSize: 11, bold: true, color: COR.escuro, align: 'center' });

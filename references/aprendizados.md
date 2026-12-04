@@ -62,3 +62,18 @@ Leia **sempre**, antes de decidir a organizacao de um slide. A skill nao aprende
 ## Revisão Huawei de 15/11/2026
 
 O usuário reprovou quatro composições, arquivadas em `contraexemplos_huawei.md`. Fixar sumário único e paleta 60/30/10 no projeto, corrigir geometria dos itens e reescrever títulos longos em vez de diminuir fontes. A correção deve existir nos scripts e no QA, não apenas na documentação.
+
+## Funil de um tom so (03/12/2026)
+
+O usuario reprovou o funil com cores diferentes por etapa (preto, vermelho, amarelo). Vale para qualquer funil, em qualquer deck: um unico tom, com degrade de tonalidade entre as etapas. `funilTroncos` aceita so `cor`.
+
+## Deck de Marketing, slide a slide (03/12/2026)
+
+- Capa: reprovados modelo so com a logo, foto com o fundo original, quadro atras do objeto e recorte com pedaco faltando; aprovado objeto recortado sobre degrade continuo.
+- Noticia e informacao qualitativa: "coloca uma imagem tambem para ficar visual".
+- Concorrencia: sem fotos de produto ("ta over"), so logos, sem esticar.
+- Faixa de apoio com cards e depois com fios: "cara de IA"; aprovado levar para pop-up e ampliar o exhibit.
+- Rotulo repetido com texto solto: generico; aprovado caixa unica ligada por pontilhado.
+- Jornada: reprovadas onda sob as fotos e rua no meio; aprovada rua da esquerda a direita em duas paginas.
+- Card: aprovado branco arredondado com sombra suave, sem contorno (escolhido entre tres opcoes).
+- Referencias: nao tirar do jogo as ja vistas.

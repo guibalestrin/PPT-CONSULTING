@@ -17,7 +17,9 @@ Uso (na pasta de trabalho):
   python3 -I sortear_referencias.py --tipos                        # lista todas as pastas, com quantidade
   python3 -I sortear_referencias.py --listar canais                # lista os arquivos de uma pasta
 
-Os sorteados ficam em referencias_vistas.txt e nao se repetem ate a pasta acabar. Abra TODAS as imagens com Read e cite os ids
+--tipo devolve TODAS as referencias Insper Jr daquele tipo (a pasta inteira, mesmo as ja vistas em slides anteriores):
+compare todas e escolha a melhor organizacao. Nada e excluido por ja ter sido visto; referencias_vistas.txt e so registro.
+Abra TODAS as imagens com Read e cite os ids
 (nome do arquivo sem .jpg) em deck.decidir({ referencias: [...] }). Sortear nao dispensa olhar.
 """
 import argparse, os, random, sys
@@ -51,10 +53,13 @@ if a.listar:
     sys.exit(0)
 
 vistas_arq = 'referencias_vistas.txt'
-vistas = set(open(vistas_arq).read().split()) if os.path.exists(vistas_arq) else set()
+# Revisao 03/12/2026 (usuario): nenhuma referencia sai do jogo por ja ter sido vista. A biblioteca inteira esta
+# sempre disponivel; --tipo devolve a pasta Insper Jr INTEIRA (todas as referencias daquele tipo de informacao),
+# e --estrutura/--sumario sorteiam do conjunto completo da pasta.
 def tirar(rel, n):
-    todos = PASTAS[rel]
-    novos = [x for x in todos if x[0] not in vistas] or todos
+    todos = list(PASTAS[rel])
+    if n is None or n >= len(todos): return todos
+    novos = todos
     random.shuffle(novos)
     # decks diferentes primeiro (prefixo antes do _p)
     sel = []
@@ -68,16 +73,16 @@ if a.inicial:
     ij = [x for r in PASTAS if grupo(r) == 'insper_jr' for x in PASTAS[r]]
     if not ij: sys.exit('nenhuma referencia Insper Jr em ' + a.pasta)
     for pref, k in (('ijtheo_', 2), ('ijg5_', 1), ('ijg7_', 1), ('ijcase_', 1)):
-        c = [x for x in ij if x[0].startswith(pref) and x[0] not in vistas] or [x for x in ij if x[0].startswith(pref)]
+        c = [x for x in ij if x[0].startswith(pref)]
         random.shuffle(c); escolha += c[:k]
     est = [r for r in PASTAS if grupo(r) == 'mercado_financeiro']; random.shuffle(est)
     for r in est[:2]: escolha += tirar(r, 1)
 else:
     alvos = []
-    if a.tipo: alvos += [achar(t.strip(), 'insper_jr') for t in a.tipo.split(',')]
-    if a.estrutura: alvos += [achar(t.strip(), 'mercado_financeiro') for t in a.estrutura.split(',')]
-    if a.sumario: alvos.append('sumario')
+    if a.tipo: alvos += [(achar(t.strip(), 'insper_jr'), None) for t in a.tipo.split(',')]   # pasta inteira
+    if a.estrutura: alvos += [(achar(t.strip(), 'mercado_financeiro'), a.n) for t in a.estrutura.split(',')]
+    if a.sumario: alvos.append(('sumario', a.n))
     if not alvos: sys.exit('informe --inicial, --tipo, --estrutura ou --sumario (ou --tipos para listar)')
-    for r in alvos: escolha += tirar(r, a.n)
+    for r, n in alvos: escolha += tirar(r, n)
 open(vistas_arq, 'a').write(' '.join(i for i, _ in escolha) + ' ')
 for i, c in escolha: print(c)
